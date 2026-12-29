@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#132A33" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="55%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14B8A6" />
+      <stop offset="100%" stop-color="#0F766E" />
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="#132A33" />
+  <rect width="512" height="512" rx="112" fill="url(#glow)" />
+  <!-- Sun rays -->
+  <g stroke="#FBBF24" stroke-width="18" stroke-linecap="round" opacity="0.95">
+    <line x1="256" y1="74" x2="256" y2="112" />
+    <line x1="158" y1="106" x2="180" y2="137" />
+    <line x1="354" y1="106" x2="332" y2="137" />
+    <line x1="102" y1="186" x2="138" y2="198" />
+    <line x1="410" y1="186" x2="374" y2="198" />
+  </g>
+  <!-- Sun disc -->
+  <circle cx="256" cy="216" r="72" fill="url(#sun)" />
+  <!-- Stylized Solar Panel Horizon -->
+  <path d="M98 308 L414 308 L442 406 C446 420 436 432 421 432 L91 432 C76 432 66 420 70 406 Z" fill="url(#panel)" stroke="#5EEAD4" stroke-width="6" />
+  <!-- Panel grid lines -->
+  <g stroke="#132A33" stroke-width="6" opacity="0.55">
+    <line x1="176" y1="308" x2="160" y2="432" />
+    <line x1="256" y1="308" x2="256" y2="432" />
+    <line x1="336" y1="308" x2="352" y2="432" />
+    <line x1="84" y1="368" x2="428" y2="368" />
+  </g>
+</svg>

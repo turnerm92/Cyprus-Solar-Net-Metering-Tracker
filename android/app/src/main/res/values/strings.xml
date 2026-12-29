@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HeliosCY</string>
+    <string name="title_activity_main">HeliosCY</string>
+    <string name="package_name">cy.helios.solartracker</string>
+    <string name="custom_url_scheme">cy.helios.solartracker</string>
+</resources>

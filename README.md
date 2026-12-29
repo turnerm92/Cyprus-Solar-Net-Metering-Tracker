@@ -12,7 +12,24 @@ A local-first web app designed specifically for homeowners in Cyprus on the **El
   - Tracks the **36-month EAC Net Metering credit rollover cycle** anchored to your connection date and warns before unused banked credits expire.
 - **What-If Break-Even Lab & Quick EAC Estimator**: Simulate Cyprus VAT returning to 19%, FAC fuel spikes, annual tariff inflation, and daytime self-consumption shifts over a 25-year horizon.
 - **Local EAC PDF Bill Import**: Drag and drop one or multiple English or Greek EAC (ΑΗΚ) PDF e-bills directly in the browser (powered by `pdf.js` — files never leave your device) to auto-extract billing period dates, `1.8.0` Import & `2.8.0` Export meter readings, Fuel Adjustment Clause (FAC), VAT %, and total paid, with an interactive review table and raw text inspector.
-- **Private & Portable**: Stored locally in `localStorage` with one-click JSON backup/restore and CSV bill export.
+- **Official 2013–2026 Historic EAC FAC Schedule**: Automatically applies official EAC Low Voltage Fuel Adjustment Clause rates (including the 1-month Bimonthly offset, Revised Fuel Price from June 2023, and the April/May 2026 €300/MT → €600/MT base generation transition) to both imported PDFs and manual bills.
+- **Installable Android App (PWA + Native Capacitor APK)**: Works completely offline (including local PDF parsing) as a Progressive Web App from Chrome on Android, or as a standalone native Android `.apk` packaged via Capacitor.
+- **Private & Portable**: Stored locally on your device with one-click JSON backup/restore and CSV bill export (using the native Android Share sheet on mobile).
+
+## Installing on Android
+
+### Option 1: Install as a Web App (PWA — Recommended for Instant Updates)
+1. Enable GitHub Pages once in **Repository Settings → Pages → Source: GitHub Actions**.
+2. Open `https://turnerm92.github.io/Cyprus-Solar-Net-Metering-Tracker/` in **Chrome on Android**.
+3. Tap **Install App** in the header (or Chrome menu **⋮ → Add to Home screen / Install app**).
+
+### Option 2: Install as a Native Android APK (Capacitor)
+- **Download from GitHub Actions**: Open the **Actions** tab → **Build HeliosCY Android APK** → latest successful run → download the **HeliosCY-Android-APK** artifact, unzip, and install `HeliosCY-Android.apk` on your Android phone.
+- **Build locally in Android Studio**:
+  ```bash
+  npm run android:sync
+  npm run android:open
+  ```
 
 ## Getting Started
 
@@ -26,5 +43,7 @@ npm run dev
 ## Scripts
 
 - `npm run dev` — Start local development server (default `http://localhost:5173`)
-- `npm run build` — Type-check and build production bundle to `dist/`
-- `npm test` — Run unit tests for the Cyprus EAC Net Metering calculator
+- `npm run build` — Type-check and build production bundle + PWA service worker to `dist/`
+- `npm test` — Run unit tests for the Cyprus EAC Net Metering calculator, PDF parser, and historic FAC schedule
+- `npm run android:sync` — Build web assets and sync them into the native Capacitor `android/` project
+- `npm run android:open` — Open the native `android/` project in Android Studio

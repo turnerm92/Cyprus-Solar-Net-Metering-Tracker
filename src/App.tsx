@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Download,
   FileUp,
   LayoutDashboard,
   Plus,
@@ -23,16 +24,53 @@ import { PdfImportModal } from './components/PdfImportModal';
 
 type NavTab = 'overview' | 'bills' | 'simulator' | 'settings';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 export function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [billModalOpen, setBillModalOpen] = useState(false);
   const [pdfImportOpen, setPdfImportOpen] = useState(false);
   const [editingBill, setEditingBill] = useState<BillEntry | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     saveAppState(state);
   }, [state]);
+
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+    if (isStandalone) return;
+
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   const computedBills = useMemo(
     () => computeLedger(state.config, state.bills, state.expenses),
@@ -213,7 +251,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#FBF9F5] bg-mediterranean-glow text-[#14232A]">
       {/* Top Navigation Shell */}
-      <header className="sticky top-0 z-30 border-b border-[#E7E0D3]/80 bg-[#FBF9F5]/90 backdrop-blur-md">
+      <header className="safe-top sticky top-0 z-30 border-b border-[#E7E0D3]/80 bg-[#FBF9F5]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#132A33] text-amber-400 shadow-sm">
@@ -264,6 +302,16 @@ export function App() {
 
           {/* Primary Actions */}
           <div className="flex items-center gap-2">
+            {installPrompt && (
+              <button
+                onClick={handleInstallApp}
+                title="Install HeliosCY on your device"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300/90 bg-teal-50 px-3 py-2.5 text-xs font-semibold text-teal-900 transition hover:bg-teal-100 cursor-pointer"
+              >
+                <Download className="h-4 w-4 text-teal-700" />
+                <span className="hidden md:inline">Install App</span>
+              </button>
+            )}
             <button
               onClick={() => setPdfImportOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/90 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 cursor-pointer"
@@ -362,7 +410,7 @@ export function App() {
           />
         )}
 
-        <footer className="mt-12 border-t border-[#E7E0D3] pt-5 pb-8 text-center text-xs text-slate-400">
+        <footer className="safe-bottom mt-12 border-t border-[#E7E0D3] pt-5 text-center text-xs text-slate-400">
           HeliosCY · Built for Cyprus EAC Tariff 01 Category A1 Net Metering · Calculations stored
           locally in your browser
         </footer>
