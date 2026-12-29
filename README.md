@@ -24,8 +24,8 @@ A local-first web app designed specifically for homeowners in Cyprus on the **El
 3. Tap **Install App** in the header (or Chrome menu **⋮ → Add to Home screen / Install app**).
 
 ### Option 2: Install as a Native Android APK (Capacitor)
-- **Download from GitHub Actions**: Open the **Actions** tab → **Build HeliosCY Android APK** → latest successful run → download the **HeliosCY-Android-APK** artifact, unzip, and install `HeliosCY-Android.apk` on your Android phone.
-- **Build locally in Android Studio**:
+- **Direct Download (Releases):** Open [Releases](https://github.com/turnerm92/Cyprus-Solar-Net-Metering-Tracker/releases/latest) (or tap the direct link [`HeliosCY-Android.apk`](https://github.com/turnerm92/Cyprus-Solar-Net-Metering-Tracker/releases/latest/download/HeliosCY-Android.apk)) on your Android phone to download and install directly — no unzipping required.
+- **Build locally in Android Studio:**
   ```bash
   npm run android:sync
   npm run android:open

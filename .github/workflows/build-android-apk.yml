@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -28,8 +28,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Prepare preinstalled Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            echo "Accepting Android SDK licenses using $SDKMANAGER"
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Install npm dependencies
         run: npm ci
@@ -44,14 +52,26 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Copy APK with friendly filename
         run: cp android/app/build/outputs/apk/debug/app-debug.apk HeliosCY-Android.apk
 
-      - name: Upload HeliosCY Android APK
+      - name: Upload HeliosCY Android APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: HeliosCY-Android-APK
           path: HeliosCY-Android.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest HeliosCY-Android.apk --clobber
+          else
+            gh release create latest HeliosCY-Android.apk \
+              --title "HeliosCY Android APK (Latest)" \
+              --notes "Latest automated Android build of HeliosCY. Tap **HeliosCY-Android.apk** below to download and install directly on your Android phone."
+          fi
